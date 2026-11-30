@@ -40,7 +40,7 @@
   audience: 마케터
   task: 주간 성과 보고서 코멘트
   question: 광고 성과 숫자를 AI에게 넘겨 코멘트를 받아도 되나요
-  status: 대기
+  status: 게시
 - id: marketer-survey
   audience: 마케터
   task: 설문 응답 공통 의견 뽑기

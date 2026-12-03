@@ -19,12 +19,10 @@ $accent = [System.Drawing.ColorTranslator]::FromHtml($Color)
 $ink = [System.Drawing.ColorTranslator]::FromHtml('#1f2328')
 $muted = [System.Drawing.ColorTranslator]::FromHtml('#6b7280')
 
-# 바탕: 크림 + 오른쪽 아래 연한 주제색 원
-$g.Clear([System.Drawing.ColorTranslator]::FromHtml('#fffcf7'))
-$soft = [System.Drawing.Color]::FromArgb(28, $accent.R, $accent.G, $accent.B)
-$g.FillEllipse((New-Object System.Drawing.SolidBrush $soft), 760, 300, 700, 700)
-# 왼쪽 색 띠
-$g.FillRectangle((New-Object System.Drawing.SolidBrush $accent), 0, 0, 18, $h)
+# 바탕: 흰색. 장식은 아래쪽 가는 선 하나 (2026-12-03 흑백 개편, $Color 는 쓰지 않는다)
+$g.Clear([System.Drawing.Color]::White)
+$accent = $muted
+$g.FillRectangle((New-Object System.Drawing.SolidBrush $ink), 90, 500, 1020, 2)
 
 $fmt = [System.Drawing.StringFormat]::GenericTypographic.Clone()
 $fmt.Trimming = 'EllipsisWord'

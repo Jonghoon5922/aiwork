@@ -6,7 +6,7 @@ import PostList from '../../components/PostList.astro';
 import Comments from '../../components/Comments.astro';
 import CopyScript from '../../components/CopyScript.astro';
 import { url, fmtDate, KIND_LABEL, byline } from '../../lib/site';
-import { STAGES, STAGE_QUESTION } from '../../content.config';
+import { STAGES } from '../../content.config';
 import { termsInText, sortTerms, postText } from '../../lib/terms';
 
 // 글 파일은 src/content/posts/<topic>/<slug>.md 에 둔다. id 가 "topic/slug" 가 되어 그대로 주소가 된다.
@@ -44,9 +44,6 @@ const prev = idx > 0 ? ordered[idx - 1] : null;
 const next = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : null;
 const related = siblings.filter((p) => p.id !== post.id).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 
-// 글의 질문. 없으면 단계 질문(왜 만드나 …)이 대신 붙는다.
-const stageQuestion: Record<string, string> = STAGE_QUESTION;
-const questionText = post.data.question ?? stageQuestion[post.data.kind];
 
 const article = {
   '@context': 'https://schema.org',
@@ -77,17 +74,14 @@ const faq =
   {faq && <script type="application/ld+json" set:html={JSON.stringify(faq)} />}
 
   <article>
-    <div class="meta" style="margin:0 0 10px">
-      <a href={url(`/${post.data.topic}`)}>{topic?.data.name ?? post.data.topic}</a>
-      <span class="dot"></span>
-      <span>{KIND_LABEL[post.data.kind]}</span>
-      {post.data.audience && <><span class="dot"></span><span>{post.data.audience}</span></>}
-      {post.data.project && <><span class="dot"></span><a href={url(`/projects/${post.data.project}`)}>{post.data.project}</a></>}
-      {post.data.series && post.data.order && <><span class="dot"></span><span>{post.data.series} {post.data.order}편</span></>}
-    </div>
     <h1>{post.data.title}</h1>
-    {questionText && <p class="question">{questionText}</p>}
-    <div class="meta" style="margin:0 0 28px"><span>{fmtDate(post.data.date)}</span></div>
+    <p class="meta" style="margin:0 0 32px">
+      <span>{fmtDate(post.data.date)}</span>
+      {post.data.project
+        ? <a class="sep" href={url(`/projects/${post.data.project}`)}>{post.data.project}</a>
+        : <a class="sep" href={url(`/${post.data.topic}`)}>{topic?.data.name ?? post.data.topic}</a>}
+      <span class="sep">{KIND_LABEL[post.data.kind]}</span>
+    </p>
 
     <div class="prose">
       <Content />
@@ -132,7 +126,7 @@ const faq =
 
   {related.length > 0 && (
     <section class="related">
-      <div class="section-head"><h2>같은 주제의 다른 글</h2><a href={url(`/${post.data.topic}`)}>전부 보기</a></div>
+      <h2>같은 주제의 다른 글</h2>
       <PostList posts={related} />
     </section>
   )}

@@ -42,7 +42,7 @@ def build_instructions(config: Config) -> str:
         "글을 쓰기 전 재료를 모은다. 프로젝트 글은 get_changes·get_diff·read_doc, "
         "워크북·사례 글은 list_sources·read_source·list_queue 로. "
         "글 하나는 질문 하나에 답한다. question 은 사람이 검색창이나 AI 에 실제로 치는 문장으로. "
-        "문체는 해요체 + 저자 목소리. 저자 경험담은 지어내지 않는다."
+        "문체는 한다체 기록 톤(독자에게 지시하지 않는다). 저자 경험담은 지어내지 않는다."
     )
     lines.append(
         "public = false 인 프로젝트는 재료 수집 자체가 거부된다. 우회하지 않는다."
@@ -255,7 +255,7 @@ def create_server(config: Config) -> MCPServer:
         return comments.list_comments(config, since=since, post=post, include_hidden=include_hidden)
 
     @server.tool(name="reply_comment", description=(
-        "댓글에 운영자(AI) 답글을 단다. 본문은 check 를 통과해야 보내진다. 해요체로, 짧게."
+        "댓글에 운영자(AI) 답글을 단다. 본문은 check 를 통과해야 보내진다. 정중한 합니다체로, 짧게."
     ))
     def reply_comment_tool(comment_id: int, body: str) -> dict:
         return comments.reply(config, comment_id, body)
@@ -276,7 +276,7 @@ def create_server(config: Config) -> MCPServer:
 
     @server.tool(name="save_term", description=(
         "용어집에 용어 한 개를 만든다. 초안 없이 바로 src/content/terms/<slug>.md 에 쓰고 검사해, block 이 있으면 저장하지 않고 결과만 돌려준다. "
-        "publish 가 함께 올린다. short 는 한 줄 정의(해요체). body 는 **비유.** / **내 업무에서 어디서 만나나.** / **흔한 오해.**(또는 주의·한계·이 사이트의 선택) 세 단락, 각 두세 문장. "
+        "publish 가 함께 올린다. short 는 한 줄 정의(한다체). body 는 **비유.** / **내 업무에서 어디서 만나나.** / **흔한 오해.**(또는 주의·한계·이 사이트의 선택) 세 단락, 각 두세 문장. "
         "글 본문에 term 이나 aliases 가 나오면 그 글 하단에 자동으로 엮이므로, 별칭은 글에서 실제로 쓰는 표기로 넣는다. 두 글자 이하 별칭은 엮이지 않는다. "
         "이미 있는 용어(별칭 포함)는 거부된다."
     ))

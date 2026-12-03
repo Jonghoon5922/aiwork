@@ -1,5 +1,5 @@
 ---
-// 글 목록 한 벌. 홈·주제·프로젝트 페이지가 같이 쓴다.
+// 글 목록 한 벌. 홈·주제·프로젝트 페이지가 같이 쓴다. 제목, 요약 한 줄, 날짜와 분류만 보여 준다.
 import type { CollectionEntry } from 'astro:content';
 import { url, fmtDate, KIND_LABEL } from '../lib/site';
 
@@ -7,25 +7,21 @@ interface Props {
   posts: CollectionEntry<'posts'>[];
   showTopic?: boolean;
   topicName?: (id: string) => string;
-  filterable?: boolean; // data-audience 를 붙여 칩 필터가 숨길 수 있게
 }
-const { posts, showTopic = false, topicName = (id) => id, filterable = false } = Astro.props;
+const { posts, showTopic = false, topicName = (id) => id } = Astro.props;
 ---
 
 <ul class="posts">
   {posts.map((post) => (
-    <li data-audience={filterable ? (post.data.audience ?? '') : undefined}>
-      <a class={`post-row k-${post.data.kind}`} href={url(`/${post.id}`)}>
-        <span class="title">{post.data.title}</span>
-        <p class="summary">{post.data.summary}</p>
-        <div class="meta">
-          <span class="badge on">{KIND_LABEL[post.data.kind]}</span>
-          {post.data.audience && <span class="badge">{post.data.audience}</span>}
-          {post.data.project && <span class="badge">{post.data.project}</span>}
-          {showTopic && <span>{topicName(post.data.topic)}</span>}
-          <span>{fmtDate(post.data.date)}</span>
-        </div>
-      </a>
+    <li>
+      <a class="title" href={url(`/${post.id}`)}>{post.data.title}</a>
+      <p class="summary">{post.data.summary}</p>
+      <p class="meta">
+        <span>{fmtDate(post.data.date)}</span>
+        {post.data.project && <span class="sep">{post.data.project}</span>}
+        <span class="sep">{KIND_LABEL[post.data.kind]}</span>
+        {showTopic && !post.data.project && <span class="sep">{topicName(post.data.topic)}</span>}
+      </p>
     </li>
   ))}
 </ul>

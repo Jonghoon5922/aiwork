@@ -26,6 +26,10 @@ PLACEHOLDER = "[저자 경험 넣을 자리"
 # AI 스러운 문체 신호 (warn). 막지는 않고 Claude 가 읽고 고친다.
 _HEDGES = re.compile(r"(할 수 있습니다|권합니다|것이 좋습니다|할 수 있어요|하는 것이 좋아요|수 있을 것)")
 _HEDGE_LIMIT = 6
+# 2026-12-03 개편: 글은 한다체 기록 톤. 해요체·지시형·멋 낸 구문은 AI 가 쓴 티가 나서 warn 으로 알린다.
+_POLITE = re.compile(r"(?:어요|아요|해요|예요|에요|이죠|거든요|잖아요|습니다|입니다|세요)(?=[.!?,\s\"')]|$)")
+_CONTRAST = re.compile(r"(?:이|가) 아니라 .{1,40}(?:다|이다|한다)\.")
+_BOLD = re.compile(r"\*\*[^*]+\*\*")
 
 BLOCK = "block"
 WARN = "warn"
@@ -56,6 +60,10 @@ def scan(text: str, config: Config) -> list[Finding]:
     roots = [str(r).lower().replace("\\", "/") for r in config.roots()]
     hedges = 0
     tables = 0
+    polite = 0
+    contrast = 0
+    bolds = 0
+    in_front = False
     in_code = False
 
     for no, line in enumerate(text.splitlines(), start=1):
@@ -88,6 +96,19 @@ def scan(text: str, config: Config) -> list[Finding]:
             findings.append(Finding(no, PLACEHOLDER, "저자 경험담 비어 있음", BLOCK,
                                     "지어내지 않는다. 사용자가 채울 때까지 이 글은 못 나간다"))
 
+        if no == 1 and line.strip() == "---":
+            in_front = True
+        elif in_front and line.strip() == "---":
+            in_front = False
+        elif in_front and line.startswith("title:"):
+            title = line[6:].strip().strip("'\"")
+            if ":" in title or len(title) > 32:
+                findings.append(Finding(no, f"{len(title)}자", "제목이 길거나 콜론 부제", WARN,
+                                        "제목은 25자 안팎의 명사구로. 콜론으로 부제를 붙이지 않는다"))
+        if not in_code and not in_front:
+            polite += len(_POLITE.findall(line))
+            contrast += len(_CONTRAST.findall(line))
+            bolds += len(_BOLD.findall(line))
         if not in_code:
             hedges += len(_HEDGES.findall(line))
             if line.lstrip().startswith("|") and line.rstrip().endswith("|") and "---" in line:
@@ -95,7 +116,15 @@ def scan(text: str, config: Config) -> list[Finding]:
 
     if hedges > _HEDGE_LIMIT:
         findings.append(Finding(0, f"{hedges}회", "비단정 표현 과다", WARN,
-                                "'~할 수 있습니다/권합니다' 가 많다. '하세요/하지 마세요' 로 단정한다"))
+                                "'~할 수 있습니다/권합니다' 가 많다. 한 일과 결과를 단정해서 적는다"))
+    if polite > 2:
+        findings.append(Finding(0, f"{polite}회", "해요체·합니다체·지시형", WARN,
+                                "글은 한다체 기록 톤으로. '~해요/~하세요/~습니다' 를 '~한다/~했다' 로 바꾼다"))
+    if contrast > 2:
+        findings.append(Finding(0, f"{contrast}회", "'A가 아니라 B다' 대조 구문 반복", WARN,
+                                "대조로 멋 내지 말고 사실을 그대로 적는다"))
+    if bolds > 3:
+        findings.append(Finding(0, f"{bolds}곳", "굵은 글씨 과다", WARN, "굵은 글씨는 글 전체에서 두세 곳 이하"))
     if tables >= 3:
         findings.append(Finding(0, f"표 {tables}개", "표 과다", WARN, "표는 꼭 필요한 한두 개만. 나머지는 문장으로"))
     return findings

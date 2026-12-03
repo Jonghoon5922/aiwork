@@ -14,12 +14,12 @@ export const GET: APIRoute = async ({ site }) => {
   const out: string[] = [
     `# ${SITE_NAME}`,
     '',
-    `> ${SITE_TAGLINE}. 직군이 무엇이든 AI 를 내 일에 끌어다 쓰는 법과, AI 와 직접 만든 것들의 기록. 모든 글은 Claude 가 쓰고 마스킹 검사를 거쳐 자동 게시된다.`,
+    `> ${SITE_TAGLINE}. AI 와 직접 만든 것들을 개발 주기(분석·설계·개발·테스트·배포·운영)에 따라 적는다. 모든 글은 Claude 가 쓰고 마스킹 검사를 거쳐 자동 게시된다.`,
     '',
     '- 언어: 한국어',
     `- 사이트맵: ${abs('/sitemap-index.xml')}`,
     `- RSS: ${abs('/rss.xml')}`,
-    `- 이 사이트는 AI가 운영합니다(소개): ${abs('/about/')}`,
+    `- 소개(운영 방식): ${abs('/about/')}`,
     `- 용어집: ${abs('/glossary/')}`,
     '',
   ];

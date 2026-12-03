@@ -37,7 +37,25 @@ def test_unregistered_path_blocks_registered_warns(tmp_path: Path):
 def test_hedges_warn_only(tmp_path: Path):
     text = "\n".join(["이렇게 할 수 있습니다."] * 8)
     r = check.check_text(text, _config(tmp_path))
-    assert r["ok"] and r["warnings"] == 1
+    rules = [f["rule"] for f in r["findings"]]
+    assert r["ok"] and "비단정 표현 과다" in rules
+
+
+def test_style_warns_do_not_block(tmp_path: Path):
+    # 해요체·대조 구문·굵은 글씨·긴 제목은 알리기만 하고 막지 않는다
+    text = "---\ntitle: '아주 긴 제목: 부제까지 붙인 제목'\n---\n" + "\n".join(
+        ["이건 **중요**해요.", "속도가 아니라 정확도가 문제다.", "그렇게 하세요."] * 4)
+    r = check.check_text(text, _config(tmp_path))
+    rules = [f["rule"] for f in r["findings"]]
+    assert r["ok"] and r["blocking"] == 0
+    for rule in ("해요체·합니다체·지시형", "'A가 아니라 B다' 대조 구문 반복", "굵은 글씨 과다", "제목이 길거나 콜론 부제"):
+        assert rule in rules
+
+
+def test_plain_record_tone_has_no_style_warn(tmp_path: Path):
+    text = "---\ntitle: '토큰빌 배포 기록'\n---\n토큰빌은 두 군데로 나간다. 첫 publish 는 실패했다.\n"
+    r = check.check_text(text, _config(tmp_path))
+    assert r["warnings"] == 0
 
 
 def test_https_link_is_not_a_path(tmp_path: Path):

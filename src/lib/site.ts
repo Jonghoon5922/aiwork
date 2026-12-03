@@ -2,7 +2,7 @@
 // base 가 있든 없든(커스텀 도메인 전·후) 링크가 깨지지 않게 모든 내부 링크는 url() 을 거친다.
 
 export const SITE_NAME = 'AI하고'; // 도메인 aihago.com
-export const SITE_TAGLINE = 'AI하고 일하고, AI하고 만들어요';
+export const SITE_TAGLINE = 'AI로 일하고 만든 것의 기록';
 
 // 검색 엔진 소유 확인 토큰. 서치어드바이저·서치콘솔에서 "HTML 태그" 방식을 고르면 주는 content 값.
 // 비어 있으면 태그를 내지 않는다.
@@ -43,5 +43,5 @@ export const KIND_LABEL: Record<string, string> = {
 // 글 하단 고정 문구 (SPEC 3절). 숨길 일이 아니라 이 사이트의 차별점이다.
 export function byline(materials?: string): string {
   const m = materials ? `${materials}에서 재료를 얻어 ` : '';
-  return `이 글은 ${m}Claude가 썼고, 마스킹 검사를 거쳐 자동 게시됐습니다.`;
+  return `이 글은 ${m}Claude가 썼고, 마스킹 검사를 거쳐 자동 게시됐다.`;
 }

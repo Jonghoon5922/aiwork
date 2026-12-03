@@ -10,9 +10,9 @@ const countOf = (t: (typeof terms)[number]) =>
   posts.filter((p) => termsInText(postText(p), [t]).length > 0).length;
 ---
 
-<Base title="용어집" description="이 사이트의 글에 나오는 AI 용어를 한 줄 정의, 비유, 내 업무에서 만나는 자리로 풀었어요.">
+<Base title="용어집" description="이 사이트의 글에 나오는 AI 용어의 한 줄 정의와 그 용어가 나온 글.">
   <h1>용어집</h1>
-  <p class="lede">글에 나오는 용어를 짧게 풀었어요. 정의 한 줄, 비유 하나, 내 업무에서 어디서 만나는지, 그리고 그 용어가 나온 글.</p>
+  <p class="lede">글에 나오는 용어의 한 줄 정의와 그 용어가 나온 글.</p>
   <ul class="terms">
     {terms.map((t) => (
       <li>
